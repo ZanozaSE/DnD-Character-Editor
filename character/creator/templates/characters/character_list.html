@@ -1,0 +1,7 @@
+<h2>Список персонажей</h2>
+<ul>
+    {% for character in characters %}
+        <li>{{ character.name }} — {{ character.race }} {{ character.char_class }}</li>
+    {% endfor %}
+</ul>
+<a href="{% url 'create_character' %}">Создать нового персонажа</a>

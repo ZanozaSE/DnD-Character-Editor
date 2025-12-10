@@ -1,0 +1,48 @@
+<h2>Создание персонажа</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Сохранить</button>
+</form>
+<a href="{% url 'character_list' %}">Список персонажей</a>
+
+<div>
+    <button type="button" class="roll-dice" data-sides="4">Бросить d4</button>
+    <button type="button" class="roll-dice" data-sides="6">Бросить d6</button>
+    <button type="button" class="roll-dice" data-sides="8">Бросить d8</button>
+    <button type="button" class="roll-dice" data-sides="10">Бросить d10</button>
+    <button type="button" class="roll-dice" data-sides="12">Бросить d12</button>
+    <button type="button" class="roll-dice" data-sides="20">Бросить d20</button>
+</div>
+
+<p id="dice-result"></p>
+
+<script>
+document.querySelectorAll('.roll-dice').forEach(button => {
+    button.addEventListener('click', function() {
+        const sides = this.dataset.sides;
+
+        fetch(`/creator/roll-dice-ajax/?sides=${sides}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.result !== undefined) {
+                    document.getElementById('dice-result').innerText =
+                        `Бросок d${data.sides}: выпало ${data.result}`;
+                } else {
+                    document.getElementById('dice-result').innerText = 'Ошибка броска';
+                }
+            });
+    });
+});
+</script>
+
+
+<script>
+document.getElementById('roll-dice-btn').addEventListener('click', function() {
+    fetch("{% url 'roll_dice_ajax' %}")
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('dice-result').innerText = `Выпало: ${data.result}`;
+        });
+});
+</script>

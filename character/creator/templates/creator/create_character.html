@@ -1,0 +1,74 @@
+{% extends "creator/base.html" %}
+
+{% block content %}
+<style>
+  body {
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #222831;
+    color: #fff;
+  }
+
+  h2 {
+    text-shadow: 0 0 8px rgba(0,0,0,0.7);
+  }
+
+  .container {
+    display: flex;
+    gap: 40px;
+    max-width: 480px;
+    margin: 30px auto;
+    padding: 20px;
+  }
+
+  .left-panel {
+    flex: 1;
+    background: rgba(255 255 255 / 0.1);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.6);
+  }
+
+  form {
+    margin-top: 20px;
+  }
+
+  button {
+    background-color: #364f6b;
+    border: none;
+    border-radius: 30px;
+    color: white;
+    font-weight: 600;
+    padding: 12px 30px;
+    margin: 8px 6px 8px 0;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(54,79,107,0.7);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+    font-size: 16px;
+  }
+
+  button:hover {
+    background-color: #2b3e57;
+    box-shadow: 0 6px 15px rgba(43,62,87,0.9);
+    transform: scale(1.05);
+  }
+
+  button:active {
+    transform: scale(0.95);
+    box-shadow: 0 2px 8px rgba(54,79,107,0.5);
+  }
+</style>
+
+<div class="container">
+  <div class="left-panel">
+    <h2>Создание персонажа</h2>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Создать персонажа</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

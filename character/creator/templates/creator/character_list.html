@@ -1,0 +1,128 @@
+{% extends "creator/base.html" %}
+
+{% block content %}
+<style>
+  body {
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #222831;
+    color: #fff;
+  }
+
+  h2 {
+    text-shadow: 0 0 8px rgba(0,0,0,0.7);
+    max-width: 960px;
+    margin: 30px auto 20px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto 30px;
+    padding: 20px;
+    background: rgba(255 255 255 / 0.1);
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.6);
+    font-size: 18px;
+  }
+
+  ul.characters-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  ul.characters-list li {
+    padding: 12px 15px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  ul.characters-list li:last-child {
+    border-bottom: none;
+  }
+
+  .character-info {
+    flex: 1;
+  }
+
+  .actions {
+    white-space: nowrap;
+  }
+
+  a, button {
+    background-color: #364f6b;
+    border: none;
+    border-radius: 30px;
+    color: white;
+    font-weight: 600;
+    padding: 8px 20px;
+    margin-left: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(54,79,107,0.7);
+    text-decoration: none;
+    font-size: 14px;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+  }
+
+  a:hover, button:hover {
+    background-color: #2b3e57;
+    box-shadow: 0 6px 15px rgba(43,62,87,0.9);
+    transform: scale(1.05);
+    text-decoration: none;
+  }
+
+  button {
+    border: none;
+  }
+
+  button:active, a:active {
+    transform: scale(0.95);
+    box-shadow: 0 2px 8px rgba(54,79,107,0.5);
+  }
+
+  p.no-characters {
+    max-width: 960px;
+    margin: 30px auto;
+    font-size: 18px;
+  }
+
+  .create-link {
+    display: block;
+    max-width: 960px;
+    margin: 20px auto 50px;
+    text-align: center;
+  }
+</style>
+
+<h2>Ваши персонажи</h2>
+
+<div class="container">
+  {% if characters %}
+    <ul class="characters-list">
+      {% for character in characters %}
+        <li>
+          <div class="character-info">
+            <strong>{{ character.name }}</strong> ({{ character.race }}, {{ character.char_class }})
+          </div>
+          <div class="actions">
+            <a href="{% url 'edit_character' character.id %}">Редактировать/Играть</a>
+            <form action="{% url 'delete_character' character.id %}" method="post" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" onclick="return confirm('Удалить персонажа?')">Удалить</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="no-characters">У вас пока нет персонажей.</p>
+  {% endif %}
+</div>
+
+<div class="create-link">
+  <a href="{% url 'create_character' %}">Создать нового персонажа</a>
+</div>
+{% endblock %}

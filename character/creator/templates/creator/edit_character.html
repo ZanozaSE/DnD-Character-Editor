@@ -1,0 +1,275 @@
+{% extends "creator/base.html" %}
+
+{% block content %}
+<style>
+  body {
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #222831;
+    color: #fff;
+  }
+
+  h2, h3, h4 {
+    text-shadow: 0 0 8px rgba(0,0,0,0.7);
+  }
+
+  .container {
+    display: flex;
+    gap: 40px;
+    max-width: 960px;
+    margin: 30px auto;
+    padding: 20px;
+  }
+
+  .left-panel, .right-panel {
+    flex: 1;
+    background: rgba(255 255 255 / 0.1);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.6);
+  }
+
+  form {
+    margin-top: 20px;
+  }
+
+  /* --- Универсальный стиль кнопок и label-кнопок --- */
+  .button-like,
+  button,
+  .back-button {
+    display: inline-block;
+    background-color: #364f6b;
+    color: white;
+    text-decoration: none;
+    padding: 12px 30px;
+    border-radius: 30px;
+    font-weight: 600;
+    margin: 8px 6px 8px 0;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(54,79,107,0.7);
+    transition: 0.2s ease;
+    font-size: 16px;
+    border: none;
+  }
+
+  .button-like:hover,
+  button:hover,
+  .back-button:hover {
+    background-color: #2b3e57;
+    transform: scale(1.05);
+  }
+
+  .button-like:active,
+  button:active,
+  .back-button:active {
+    transform: scale(0.95);
+  }
+
+  /* --- Стиль кнопок характеристик --- */
+  .stat-label {
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background-color: #364f6b;
+    box-shadow: 0 4px 10px rgba(54,79,107,0.7);
+    transition: 0.2s ease;
+  }
+
+  .stat-label:hover {
+    background-color: #2b3e57;
+    transform: scale(1.05);
+  }
+
+  .stat-label:active {
+    transform: scale(0.95);
+  }
+
+  .stat-block {
+    margin-bottom: 15px;   /* промежуток между строками */
+    display: flex;         /* позволяет выстроить подпись и поле в строку */
+    align-items: center;   /* выравнивает их по центру вертикально */
+}
+
+  /* Поля ввода */
+  input[type="number"] {
+    padding: 5px;
+    border-radius: 6px;
+    border: none;
+    margin-left: 10px;
+    width: 60px;
+    font-size: 16px;
+  }
+
+  /* История бросков */
+  ul#roll-history {
+    list-style: none;
+    padding: 0;
+    margin-top: 15px;
+    border-radius: 10px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.5);
+    max-height: 320px;
+    overflow-y: auto;
+    color: #eee;
+  }
+
+  ul#roll-history li {
+    padding: 8px 15px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    font-weight: 600;
+    font-size: 18px;
+  }
+
+  ul#roll-history li:last-child {
+    border-bottom: none;
+  }
+</style>
+
+
+<div class="container">
+  <div class="left-panel">
+    <h2>Персонаж: {{ character.name }}</h2>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <!-- ПЕРЕПИСЫВАЕМ ФОРМУ КАСТОМНО -->
+
+      <div class="stat-block">
+        <span class="stat-label" onclick="rollStat('strength', 'id_strength')">Сила</span>
+        {{ form.strength }}
+      </div>
+
+      <div class="stat-block">
+        <span class="stat-label" onclick="rollStat('dexterity', 'id_dexterity')">Ловкость</span>
+        {{ form.dexterity }}
+      </div>
+
+      <div class="stat-block">
+        <span class="stat-label" onclick="rollStat('constitution', 'id_constitution')">Телосложение</span>
+        {{ form.constitution }}
+      </div>
+
+      <div class="stat-block">
+        <span class="stat-label" onclick="rollStat('intelligence', 'id_intelligence')">Интеллект</span>
+        {{ form.intelligence }}
+      </div>
+
+      <div class="stat-block">
+        <span class="stat-label" onclick="rollStat('wisdom', 'id_wisdom')">Мудрость</span>
+        {{ form.wisdom }}
+      </div>
+
+      <div class="stat-block">
+        <span class="stat-label" onclick="rollStat('charisma', 'id_charisma')">Харизма</span>
+        {{ form.charisma }}
+      </div>
+
+      <a href="{% url 'character_list' %}" class="back-button">Назад в меню</a>
+    </form>
+  </div>
+
+  <div class="right-panel">
+    <h3>Бросок кубика</h3>
+
+    <div class="dice-buttons">
+      <button type="button" class="roll-dice" data-sides="4">Бросить d4</button>
+      <button type="button" class="roll-dice" data-sides="6">Бросить d6</button>
+      <button type="button" class="roll-dice" data-sides="8">Бросить d8</button>
+      <button type="button" class="roll-dice" data-sides="10">Бросить d10</button>
+      <button type="button" class="roll-dice" data-sides="12">Бросить d12</button>
+      <button type="button" class="roll-dice" data-sides="20">Бросить d20</button>
+    </div>
+
+    <h4>История бросков</h4>
+    <ul id="roll-history">
+      {% for roll in last_rolls %}
+          <li>d{{ roll.sides }}: {{ roll.value }}</li>
+      {% empty %}
+          <li>История пуста</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<script>
+  /* Обновление истории бросков */
+  function updateRollHistory() {
+    fetch(`/creator/get-roll-history/?character_id={{ character.id }}`)
+      .then(response => {
+        if (!response.ok) throw new Error("Ошибка при получении истории");
+        return response.json();
+      })
+      .then(data => {
+        const history = document.getElementById('roll-history');
+        history.innerHTML = '';
+
+        if (!data.last_rolls || data.last_rolls.length === 0) {
+          history.innerHTML = '<li>История пуста</li>';
+          return;
+        }
+
+        data.last_rolls.forEach(roll => {
+          const li = document.createElement('li');
+          li.textContent = roll.text;
+          history.appendChild(li);
+        });
+      })
+      .catch(err => {
+        console.error(err);
+      });
+  }
+
+  /* Броски кубов */
+  document.querySelectorAll('.roll-dice').forEach(button => {
+    button.addEventListener('click', function () {
+      const sides = this.dataset.sides;
+
+      fetch(`/creator/roll-dice-ajax/?sides=${sides}&character_id={{ character.id }}`)
+        .then(response => {
+          if (!response.ok) throw new Error("Ошибка броска куба");
+          return response.json();
+        })
+        .then(() => updateRollHistory())
+        .catch(err => console.error(err));
+    });
+  });
+
+  /* Проверка характеристики */
+  function rollStat(statName, inputId) {
+    const value = document.getElementById(inputId).value || 0;
+
+    const body = new URLSearchParams();
+    body.append('value', value);
+    body.append('stat', statName);
+    body.append('character_id', '{{ character.id }}');
+
+    fetch("{% url 'roll_stat' %}", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": "{{ csrf_token }}",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: body.toString()
+    })
+    .then(response => {
+      if (!response.ok) throw new Error("Ошибка проверки характеристики");
+      return response.json();
+    })
+    .then(() => {
+      // просто обновляем историю — сервер уже сохранил и обрезал до 5
+      updateRollHistory();
+    })
+    .catch(err => console.error(err));
+  }
+
+  // При загрузке страницы — подгружаем историю
+  document.addEventListener('DOMContentLoaded', function() {
+    updateRollHistory();
+  });
+</script>
+
+
+{% endblock %}
